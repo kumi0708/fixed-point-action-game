@@ -1,38 +1,55 @@
-# 2D Physics Integration Lab
+[日本語](README.md) | **English**
 
-[Open demo](https://kumi0708.github.io/2d-physics-integration-lab/) · [日本語](README.md)
+# 1/256 — Run without decimals
 
-Keep the forces and initial state the same. Change only the integration method, then compare trajectories, energy drift and distance from an exact solution. Unlike the [Fixed-Point Physics Lab](https://github.com/kumi0708/fixed-point-physics-lab), this lab changes the update rule, not the storage precision.
+An action game that splits one pixel into 256 and moves everything with integers: position, speed and gravity. Throw away the fraction below 256 and **gravity becomes 0, so you fly**.
 
-![Live desktop view showing a growing Explicit Euler trajectory beside Symplectic Euler](art/desktop.webp)
+### ▶ [Play in your browser](https://kumi0708.github.io/2d-physics-integration-lab/)
 
-## Try these experiments
+[![Title screen](docs/images/hero.png)](https://kumi0708.github.io/2d-physics-integration-lab/)
 
-1. Leave the default **2D spring / Δt 0.100 s** selected. Choose **18秒後を見る** to jump to 18 seconds. Energy changes by **+499.58%** with Explicit Euler and **+2.67%** with Symplectic Euler.
-2. Try **Δt 0.050 s** with the same inputs. Explicit Euler falls to **+145.68%**, while the number of updates doubles from 180 to 360.
-3. Try **円軌道 (Circular orbit)** with Velocity Verlet or RK4. Energy drift and position error are different quantities: a path can have nearly the right energy but be at the wrong point at a given time. Use the scrubber, playback or single-step control.
+## Why dropping the fraction lets you fly
 
-![Exact and simulated spring trajectories on identical axes](art/trajectory.en.svg)
+<img src="docs/images/fly.gif" width="720" alt="Cutting fractions at the top of a jump and flying level across a valley">
 
-![Relative energy change after halving the time step](art/step-size.en.svg)
+| | Per frame | Stored integer | Fraction dropped |
+|---|---:|---:|---:|
+| Running speed | 1.375 px | 352 | 256 (1 px) |
+| Gravity | 0.25 px | 64 | **0** |
 
-## Four update rules
+Gravity is less than one pixel, so its whole part is 0. During a cut your vertical speed stays at its current whole number, shown above the runner. **Press at 0 to fly level.**
 
-![Euler update order, Verlet acceleration averaging and RK4 slope weights](art/updates.en.svg)
+The square moon is one pixel, magnified. It fills with light as your fraction grows and drains when you cut.
 
-| Method | How it updates | Acceleration evaluations per step here | Typical global order |
-|---|---|---:|---|
-| Explicit Euler | Update position using old velocity | 1 | 1 |
-| Symplectic Euler | Update velocity first; use it for position | 1 | 1 |
-| Velocity Verlet | Advance position, then average old and new acceleration for velocity | 2 | 2 |
-| RK4 | Combine four weighted slopes | 4 | 4 |
+The speed and gravity are the values commonly given for normal movement in *Mega Man 2* (1988). The character and stages are original.
 
-The scenes are a normalized 2D spring (a = −r) and circular and elliptical initial conditions under central gravity (a = −r / |r|³). Dashed paths are exact solutions for the spring and circular orbit; no exact path is drawn for the elliptical scene. The y-axis is shared across both methods and shows 100 × (E − E₀) / |E₀|. This is not a collision solver, fixed-point simulator or performance benchmark. Low energy drift alone does not guarantee low position error or stability.
+## Controls
 
-<img src="art/mobile.webp" width="320" alt="Mobile view: both trajectories and their shared energy chart.">
+| Action | Keyboard | Touch |
+|---|---|---|
+| Move | ← → / A D | ◀ ▶ |
+| Jump (hold for height) | Space / ↑ / W / Z | Jump |
+| Cut fractions | Hold jump again in mid-air, or Shift / X | Hold jump again in mid-air |
+| Pause / restart | P, Esc / R | Ⅱ |
 
-## Run and test locally
+Your best run returns as a ghost. Only the inputs are saved: with integer physics, the same inputs give the same run.
 
-From the repository, run `python3 -m http.server 8000 --directory docs` and open <http://localhost:8000>. Run tests with `node --test`. No external dependencies or API keys. GitHub Pages serves `main:/docs`.
+## Lab
 
-[Integrator core](docs/physics.mjs) · [UI and rendering](docs/lab.mjs) · [Tests](test/physics.test.mjs)
+[![Two runners, one keeping and one dropping fractions](docs/images/lab.png)](https://kumi0708.github.io/2d-physics-integration-lab/#/lab)
+
+Race a runner that keeps fractions against one that drops them, or change the [gravity, bit count and update order](https://kumi0708.github.io/2d-physics-integration-lab/#/lab/jump) of a jump. [How it works](https://kumi0708.github.io/2d-physics-integration-lab/#/how) has five pictures you can play with.
+
+## Run locally
+
+```bash
+python3 -m http.server 8000 --directory docs
+```
+
+Open <http://localhost:8000>. No build step or dependencies.
+
+```bash
+node --test test/*.mjs
+```
+
+After editing a stage, `node tools/solve.mjs` checks that every stage can be cleared and rebuilds the demo inputs.

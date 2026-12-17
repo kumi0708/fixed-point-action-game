@@ -1,15 +1,53 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>2D Physics Integration Lab</title><link rel="stylesheet" href="lab.css"></head>
-<body><main><header><div class="id"><b>◆ PHYSICS / LAB 03</b><span>INTEGRATOR COMPARISON</span></div><h1>2D Physics<br class="compact"> Integration Lab</h1><p>同じ力、同じ初期条件。位置と速度の更新法だけで、軌道はどう変わる？</p></header>
-<section class="controls" aria-label="比較設定">
-<label>実験<select id="scene"><option value="spring">2Dばね</option><option value="orbit">円軌道（重力）</option><option value="ellipse">楕円軌道（重力）</option></select></label>
-<label>時間刻み Δt<select id="dt"><option value="0.1" selected>0.100 s</option><option value="0.05">0.050 s</option><option value="0.025">0.025 s</option><option value="0.0125">0.0125 s</option></select></label>
-<label>左 / 方式<select id="left"></select></label><label>右 / 方式<select id="right"></select></label>
-<div class="buttons"><button id="play">再生</button><button id="step">1ステップ</button><button id="end">18秒後を見る</button><button id="reset">リセット</button></div></section>
-<div class="basis"><output id="clock">0.00 s</output><span id="basis"></span><span id="status" role="status"></span></div>
-<section class="views" aria-label="共通スケールの軌道比較">
-<figure><figcaption><strong id="left-name"></strong><span>左系統</span></figcaption><canvas id="view0" width="560" height="350" aria-label="左の方式の軌道"></canvas><footer id="read0"></footer></figure>
-<figure><figcaption><strong id="right-name"></strong><span>右系統</span></figcaption><canvas id="view1" width="560" height="350" aria-label="右の方式の軌道"></canvas><footer id="read1"></footer></figure>
-</section><label class="scrub">再生位置 <input id="scrub" type="range" min="0" max="180" step="1" value="0" aria-label="再生位置"></label>
-<section class="chart"><div class="chart-head"><h2>初期値からのエネルギー変化</h2><small>同一縦軸 / 全18秒</small></div><canvas id="chart" width="950" height="180" aria-label="左右の方式のエネルギー相対変化率の比較を示す折れ線"></canvas></section>
-<section class="explain"><article><h2>まず見るところ</h2><p>2Dばねで「18秒後を見る」。Explicit Eulerは外へ膨らみ、Symplectic Eulerは元の楕円の近くに残る。刻みを半分にしてどれだけ差が減るか試してみよう。</p></article><article><h2>表示の読み方</h2><p>破線は解析解がある実験だけに表示。エネルギー変化率は (E − E₀) ÷ |E₀| 。正ならEが増え、負なら減ったことを示す。シミュレーション時間の1単位を1 sと表示している。物理量は規格化している。</p></article></section>
-<footer class="source">数値積分の比較 / 衝突・丸め量子化なし <a href="https://github.com/kumi0708/2d-physics-integration-lab#readme">GitHub・日英の技術図解 ↗</a></footer></main><script type="module" src="lab.mjs"></script></body></html>
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0a2a"><title>1/256 — 小数を使わずに走る端数アクション</title>
+<meta name="description" content="1ピクセルを256に割って走る。端数を捨てれば重力が消えて、空を飛べる。固定小数点で遊ぶブラウザアクション。">
+<meta property="og:image" content="https://kumi0708.github.io/2d-physics-integration-lab/images/hero.png">
+<link rel="icon" id="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet" media="print" onload="this.media='all'"><link rel="stylesheet" href="./ui.css"></head>
+<body>
+<header><a class="brand" href="#/play">1/256</a><nav><a id="tab-play" href="#/play" data-en="Play">遊ぶ</a><a id="tab-lab" href="#/lab" data-en="Lab">ラボ</a><a id="tab-how" href="#/how" data-en="How it works">しくみ</a></nav>
+<div class="right"><button id="mute"></button><button id="lang">English</button><a class="gh" href="https://github.com/kumi0708/2d-physics-integration-lab">GitHub</a></div></header>
+<main>
+<section id="play"><canvas id="game" aria-label="1/256"></canvas>
+<div id="hud" hidden>
+  <div class="tl"><div id="stage-name"></div><div id="time">0:00.00</div><div class="mini"><span data-en="Bits">粒</span> <b id="count"></b>　<span data-en="Misses">ミス</span> <b id="miss"></b></div></div>
+  <div class="tr"><button id="pause" aria-label="一時停止 / Pause">Ⅱ</button>
+    <div id="reg"><div class="line"><span data-en="Position">位置</span><b id="r-pos"></b><em>+</em><b id="r-frac" class="frac"></b><small>/256</small></div><div class="pixel"><i id="r-mark"></i></div>
+      <div class="line"><span data-en="Speed">速度</span><b id="r-speed"></b><small>= <span id="r-speed2"></span> px</small></div><div class="line"><span data-en="Gravity">重力</span><b id="r-g"></b><small id="r-note" data-en="/256">/256</small></div></div></div>
+  <p id="say" role="status" hidden></p><span id="auto" hidden data-en="Replaying recorded inputs">入力の記録を再生中</span>
+  <div class="bl"><small data-en="Cut power (hold jump in mid-air)">端数カット（空中でジャンプ長押し）</small><div id="energy"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+</div>
+<div id="touch" hidden><div><button data-touch="1" aria-label="左 / left">◀</button><button data-touch="2" aria-label="右 / right">▶</button></div><button data-touch="4" class="jump" data-en="Jump">ジャンプ</button></div>
+<div id="title"><canvas id="logo" role="img" aria-label="1/256"></canvas><h1 data-en="Run without decimals.<br>Drop the fraction, and fly.">小数を使わずに走れ。<br>端数を捨てれば、飛べる。</h1>
+  <p data-en="One pixel is 256. You run at 352. Gravity is 64.<br>Throw away everything below 256 and gravity becomes 0.">1ピクセルは256。走る速さは352。重力は64。<br>256に満たない端数を捨てると、重力は0になる。</p>
+  <div class="row"><button id="start" class="go" data-en="Run">走る</button><button id="watch" data-en="Just watch">見るだけ</button></div>
+  <div class="stages"><button data-stage="0"><span data-en="1 Night City">1 夜の街</span><small id="best0">—</small></button><button data-stage="1"><span data-en="2 Inside the Chip">2 回路の中</span><small id="best1">—</small></button><button data-stage="2"><span data-en="3 Valley of Waves">3 重力波の谷</span><small id="best2">—</small></button></div>
+  <dl><dt data-en="← → / A D">← →・A D</dt><dd data-en="Move">移動</dd><dt data-en="Space / ↑">スペース・↑</dt><dd data-en="Jump">ジャンプ</dd><dt data-en="Hold it in mid-air">空中でもう一度長押し</dt><dd data-en="Cut fractions and fly (Shift works too)">端数カットで飛ぶ（Shiftでも可）</dd></dl></div>
+<div id="paused" class="card" hidden><h2 data-en="Paused">一時停止</h2><div class="row"><button id="resume" class="go" data-en="Resume">再開</button><button id="retry" data-en="Restart">最初から</button><button id="quit" data-en="Title">タイトルへ</button></div></div>
+<div id="over" class="card" hidden><h2 id="over-title"></h2><p id="final"></p><p><span data-en="Bits">粒</span> <b id="over-bits"></b>　<span data-en="Misses">ミス</span> <b id="over-miss"></b></p><p id="over-best"></p><div class="row"><button id="next" class="go"></button><button id="again" data-en="Run again">もう一度</button><button id="home" data-en="Title">タイトルへ</button></div></div>
+</section>
+
+<section id="lab" hidden><div class="labtabs"><a data-tab="race" href="#/lab" data-en="Fraction race">端数の競走</a><a data-tab="jump" href="#/lab/jump" data-en="Gravity and jumps">重力とジャンプ</a></div>
+<div class="bench"><div class="view"><canvas id="lab-canvas" aria-label="比較の様子 / comparison view"></canvas>
+  <div id="race-tags"><span class="tag keep" data-en="Keeps fractions">端数を残す</span><span class="tag drop low" data-en="Drops fractions">端数を捨てる</span></div><div id="jump-tags" hidden><span class="tag keep" data-en="Cyan: 8 fraction bits">水色：小数部8ビット</span><span class="tag yellow second" data-en="Yellow: the bits you chose">黄色：選んだビット数</span></div></div>
+ <aside id="lab-race"><label class="slide"><span data-en="Speed (px/frame)">速さ（px/frame）</span><output id="speed-out"></output><input id="speed" type="range" min="0" max="1024" value="352"></label><button id="mm" data-en="Mega Man 2 running speed">ロックマン2の走行速度</button>
+  <h2 data-en="Fraction bits for the runner below">下の走者の小数部（ビット）</h2><div id="bits" class="chips"></div><p class="read"><span data-en="Actual speed below">下の走者の速さ</span> <b id="drop-speed"></b></p>
+  <div class="row wrap"><button id="run"></button><button id="one" data-en="1 frame">1コマ進める</button><button id="slow" data-en="Slow">スロー</button></div>
+  <div class="big"><b id="gap">0</b><span data-en="pixels behind">ピクセルの差</span></div><p id="race-note"></p>
+  <div class="tablewrap"><table><thead><tr><th data-en="Frame">コマ</th><th data-en="Integer">内部の整数</th><th data-en="Position">内部位置</th><th data-en="Shown">表示</th><th data-en="Dropped">捨てた側</th></tr></thead><tbody id="race-rows"></tbody></table></div></aside>
+ <aside id="lab-jump" hidden><label class="slide"><span data-en="Gravity (px/frame²)">重力（px/frame²）</span><output id="g-out"></output><input id="grav" type="range" min="1" max="128" value="64"></label><div class="chips wide"><button data-g="64" data-en="Normal 64">通常 64</button><button data-g="11" data-en="Moon-like 11">月くらい 11</button><button data-g="24" data-en="Mars-like 24">火星くらい 24</button></div>
+  <label class="slide"><span data-en="Jump speed">跳ぶ速さ</span><output id="j-out"></output><input id="jspeed" type="range" min="256" max="1536" value="1248"></label>
+  <h2 data-en="Fraction bits for the yellow arc">黄色の小数部（ビット）</h2><div id="jbits" class="chips"></div>
+  <h2 data-en="Update order each frame">毎フレームの更新順</h2><div class="chips wide"><button data-order="v" data-en="Speed, then position">速度 → 位置</button><button data-order="x" data-en="Position, then speed">位置 → 速度</button></div>
+  <div class="stats"><div><b id="g-int"></b><small data-en="gravity used">実際の重力</small></div><div><b id="apex"></b><small data-en="height">高さ</small></div><div><b id="air"></b><small data-en="frames in air">滞空コマ数</small></div></div><p id="jump-note" role="status"></p></aside></div></section>
+
+<section id="how" hidden><div class="lead"><h1 data-en="Compute decimals<br><em>without decimals</em>">小数を使わずに<br><em>小数を計算する</em></h1><p data-en="The NES CPU had no instructions for decimals. So games split one pixel into 256 and counted the pieces as whole numbers.">ファミコンのCPUに、小数の計算命令はありません。そこで1ピクセルを256に割り、そのかけらを整数で数えました。</p></div>
+<article><div><h2 data-en="Split one pixel into 256">1ピクセルを256に割る</h2><p data-en="This big square is a single pixel. Half a pixel is 128 pieces; 0.375 is 96. Drag over it.">この大きな四角が、1ピクセル。半分なら128個、0.375なら96個です。なぞると数が変わります。</p><label class="slide"><span data-en="Pieces">かけらの数</span><output id="split-out"></output><input id="split" type="range" min="0" max="256" value="96"></label></div><canvas id="how-split" width="360" height="300" class="touchable"></canvas></article>
+<article><div><h2 data-en="Just add 352 every frame">毎フレーム、352を足すだけ</h2><p data-en="In Mega Man 2 (1988) you normally run 1.375 pixels per frame. 1.375 × 256 = 352. The screen shows whole pixels, but the fraction stays in memory and counts toward the next frame.">1988年の『ロックマン2』の通常の走行速度は、1フレームに1.375ピクセル。256倍すると、ちょうど352です。画面に出るのは整数のピクセルだけ。でも端数は残っていて、次のフレームに効きます。</p><a class="go" href="#/lab" data-en="Race without fractions">端数を捨てて競走</a></div><canvas id="how-add" width="400" height="230"></canvas></article>
+<article><div><h2 data-en="Why 256? Because it is 2⁸">なぜ256？ 2の8乗だから</h2><p data-en="Shift right by 8 bits and only whole pixels remain. No division. On the NES's 8-bit CPU it is simpler still: the upper byte is the whole part. Tap the bits.">右へ8ビットずらせば、整数部だけが残ります。割り算はいりません。8ビットのCPUなら、上の1バイトを読むだけです。ビットは押すと切り替わります。</p><div class="row wrap"><button id="add-one" data-en="Add 352">352を足す</button><button id="word-zero" data-en="Clear">0に戻す</button></div></div><canvas id="how-shift" width="360" height="210" class="touchable"></canvas></article>
+<article><div><h2 data-en="Gravity is just 64">重力は、たったの64</h2><p data-en="0.25 × 256 = 64. Add 64 to the vertical speed each frame, add the speed to the position, and you get a parabola. Without fractions 64 becomes 0: that is how you fly in this game.">0.25 × 256 = 64。縦の速度に毎フレーム64を足し、その速度を位置に足す。それだけで放物線になります。端数がなければ64は0。このゲームで空を飛べる理由です。</p><a class="go" href="#/lab/jump" data-en="Change gravity">重力を変えてみる</a></div><canvas id="how-gravity" width="400" height="250"></canvas></article>
+<article><div><h2 data-en="Today, it catches faint waves">いまは、かすかな波をとらえる</h2><p data-en="FPGAs, embedded systems and signal processing still use fixed point. Experiments that chase faint signals, such as gravitational-wave detectors, also begin by turning a wave into integers. With too few bits, a small wave vanishes.">固定小数点は、FPGAや組み込み機器、信号処理でいまも現役です。重力波望遠鏡のようにかすかな信号を追う装置も、まず波を整数に変えます。ビットが足りないと、小さな波は消えてしまいます。</p><label class="slide"><span data-en="Fraction bits">小数部のビット数</span><output id="bits-out"></output><input id="wbits" type="range" min="0" max="8" value="8"></label><label class="slide"><span data-en="Wave size">波の大きさ</span><output id="amp-out"></output><input id="amp" type="range" min="2" max="80" value="48"></label><p class="fine" data-en="An illustrative waveform, not observed data.">説明用の波形で、観測データではありません。</p></div><canvas id="how-wave" width="400" height="230"></canvas></article>
+</section></main><noscript>このゲームにはJavaScriptが必要です。</noscript>
+<script type="module" src="./js/app.mjs"></script></body></html>
