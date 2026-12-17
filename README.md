@@ -4,11 +4,11 @@
 
 1ピクセルを256に割り、位置も速度も重力も整数だけで動かすアクションゲームです。256に満たない端数を捨てると、**重力が0になって空を飛べます**。
 
-### ▶ [ブラウザで遊ぶ](https://kumi0708.github.io/2d-physics-integration-lab/)
+### ▶ [ブラウザで遊ぶ](https://kumi0708.github.io/fixed-point-action-game/)
 
-[![タイトル画面](docs/images/hero.png)](https://kumi0708.github.io/2d-physics-integration-lab/)
+[![タイトル画面](docs/images/hero.png)](https://kumi0708.github.io/fixed-point-action-game/)
 
-| [遊ぶ](https://kumi0708.github.io/2d-physics-integration-lab/#/play) | [端数の競走](https://kumi0708.github.io/2d-physics-integration-lab/#/lab) | [重力とジャンプ](https://kumi0708.github.io/2d-physics-integration-lab/#/lab/jump) | [しくみ](https://kumi0708.github.io/2d-physics-integration-lab/#/how) |
+| [遊ぶ](https://kumi0708.github.io/fixed-point-action-game/#/play) | [端数の競走](https://kumi0708.github.io/fixed-point-action-game/#/lab) | [重力とジャンプ](https://kumi0708.github.io/fixed-point-action-game/#/lab/jump) | [しくみ](https://kumi0708.github.io/fixed-point-action-game/#/how) |
 |---|---|---|---|
 | 全3ステージ。夜の街、回路の中、重力波の谷 | 端数を残す走者と捨てる走者を比べる | 重力、ビット数、更新順を変えて跳ぶ | 触って動かせる5つの図 |
 
@@ -40,7 +40,7 @@
 
 ## ラボ
 
-[![端数を残す走者と捨てる走者の競走](docs/images/lab.png)](https://kumi0708.github.io/2d-physics-integration-lab/#/lab)
+[![端数を残す走者と捨てる走者の競走](docs/images/lab.png)](https://kumi0708.github.io/fixed-point-action-game/#/lab)
 
 3フレームで、内部の整数は352、704、1056。表示は1、2、4ピクセルです。端数を毎回捨てると、3ピクセルまでしか進みません。
 

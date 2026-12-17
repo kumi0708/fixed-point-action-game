@@ -4,9 +4,9 @@
 
 An action game that splits one pixel into 256 and moves everything with integers: position, speed and gravity. Throw away the fraction below 256 and **gravity becomes 0, so you fly**.
 
-### ▶ [Play in your browser](https://kumi0708.github.io/2d-physics-integration-lab/)
+### ▶ [Play in your browser](https://kumi0708.github.io/fixed-point-action-game/)
 
-[![Title screen](docs/images/hero.png)](https://kumi0708.github.io/2d-physics-integration-lab/)
+[![Title screen](docs/images/hero.png)](https://kumi0708.github.io/fixed-point-action-game/)
 
 ## Why dropping the fraction lets you fly
 
@@ -36,9 +36,9 @@ Your best run returns as a ghost. Only the inputs are saved: with integer physic
 
 ## Lab
 
-[![Two runners, one keeping and one dropping fractions](docs/images/lab.png)](https://kumi0708.github.io/2d-physics-integration-lab/#/lab)
+[![Two runners, one keeping and one dropping fractions](docs/images/lab.png)](https://kumi0708.github.io/fixed-point-action-game/#/lab)
 
-Race a runner that keeps fractions against one that drops them, or change the [gravity, bit count and update order](https://kumi0708.github.io/2d-physics-integration-lab/#/lab/jump) of a jump. [How it works](https://kumi0708.github.io/2d-physics-integration-lab/#/how) has five pictures you can play with.
+Race a runner that keeps fractions against one that drops them, or change the [gravity, bit count and update order](https://kumi0708.github.io/fixed-point-action-game/#/lab/jump) of a jump. [How it works](https://kumi0708.github.io/fixed-point-action-game/#/how) has five pictures you can play with.
 
 ## Run locally
 
